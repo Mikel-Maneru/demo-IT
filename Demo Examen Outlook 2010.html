@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demo Examen IT-Txartela — Outlook 2010</title>
+<style>
+  :root{
+    --naranja:#e8710a; --naranja-osc:#c45e05; --azul:#1b5a92; --azul-osc:#12405f;
+    --fondo:#f2f4f7; --tarjeta:#ffffff; --texto:#222; --gris:#667085;
+    --verde:#1a7f37; --verde-bg:#e6f4ea; --rojo:#c0392b; --rojo-bg:#fdecea;
+    --borde:#d0d5dd; --radio:12px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:"Segoe UI", system-ui, sans-serif; background:var(--fondo); color:var(--texto); min-height:100vh; display:flex; flex-direction:column;}
+  header{background:linear-gradient(135deg, var(--naranja), var(--naranja-osc)); color:#fff; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;}
+  header h1{font-size:1.15rem; font-weight:600;}
+  header .sub{font-size:.8rem; opacity:.9;}
+  #timer{font-variant-numeric:tabular-nums; background:rgba(255,255,255,.18); padding:6px 14px; border-radius:20px; font-weight:600; display:none;}
+  #timer.warn{background:#b71c1c; animation:parpadeo 1s infinite;}
+  @keyframes parpadeo{50%{opacity:.55}}
+  main{flex:1; width:100%; max-width:860px; margin:0 auto; padding:24px 16px 48px;}
+  .tarjeta{background:var(--tarjeta); border:1px solid var(--borde); border-radius:var(--radio); padding:28px; box-shadow:0 1px 3px rgba(16,24,40,.06);}
+  h2{color:var(--azul); margin-bottom:16px; font-size:1.3rem;}
+  .campo{margin:18px 0;}
+  .campo>label{display:block; font-weight:600; margin-bottom:8px; font-size:.95rem;}
+  .chips{display:flex; gap:8px; flex-wrap:wrap;}
+  .chip{border:1.5px solid var(--borde); background:#fff; padding:8px 18px; border-radius:24px; cursor:pointer; font-size:.95rem; transition:.15s;}
+  .chip:hover{border-color:var(--naranja);}
+  .chip.activo{background:var(--naranja); border-color:var(--naranja); color:#fff; font-weight:600;}
+  .nota{font-size:.85rem; color:var(--gris); margin-top:6px;}
+  button.principal{background:var(--azul); color:#fff; border:none; padding:13px 34px; border-radius:8px; font-size:1.05rem; font-weight:600; cursor:pointer; transition:.15s;}
+  button.principal:hover{background:var(--azul-osc);}
+  button.principal:disabled{background:#b9c4cf; cursor:not-allowed;}
+  button.secundario{background:#fff; color:var(--azul); border:1.5px solid var(--azul); padding:11px 26px; border-radius:8px; font-size:.95rem; font-weight:600; cursor:pointer;}
+  button.secundario:hover{background:#eef4f9;}
+  /* pregunta */
+  .barra-progreso{height:8px; background:#e4e7ec; border-radius:6px; overflow:hidden; margin-bottom:8px;}
+  .barra-progreso>div{height:100%; background:var(--naranja); border-radius:6px; transition:width .3s;}
+  .meta{display:flex; justify-content:space-between; font-size:.85rem; color:var(--gris); margin-bottom:18px;}
+  .etiqueta{display:inline-block; font-size:.72rem; font-weight:700; letter-spacing:.5px; text-transform:uppercase; padding:3px 10px; border-radius:12px; margin-bottom:12px;}
+  .etiqueta.teorica{background:#e8f0fe; color:var(--azul);}
+  .etiqueta.practica{background:#fef3e2; color:var(--naranja-osc);}
+  .enunciado{font-size:1.12rem; line-height:1.5; margin-bottom:22px; white-space:pre-line;}
+  .opciones{display:flex; flex-direction:column; gap:10px;}
+  .opcion{display:flex; align-items:flex-start; gap:12px; border:1.5px solid var(--borde); border-radius:10px; padding:13px 16px; cursor:pointer; transition:.15s; background:#fff; font-size:.98rem; line-height:1.4;}
+  .opcion:hover{border-color:var(--azul); background:#f8fafc;}
+  .opcion input{margin-top:3px; accent-color:var(--azul); width:17px; height:17px; flex-shrink:0;}
+  .opcion.sel{border-color:var(--azul); background:#eef4f9;}
+  .opcion.ok{border-color:var(--verde); background:var(--verde-bg);}
+  .opcion.mal{border-color:var(--rojo); background:var(--rojo-bg);}
+  .opcion.deshab{pointer-events:none;}
+  .feedback{margin-top:18px; padding:14px 18px; border-radius:10px; font-weight:600; display:none;}
+  .feedback.ok{background:var(--verde-bg); color:var(--verde); display:block;}
+  .feedback.mal{background:var(--rojo-bg); color:var(--rojo); display:block;}
+  .feedback .detalle{font-weight:400; color:var(--texto); margin-top:6px; font-size:.92rem;}
+  .solucion{background:#fef3e2; border:1.5px dashed var(--naranja); border-radius:10px; padding:16px 20px; margin:18px 0; font-size:1.05rem; font-weight:600; color:var(--naranja-osc); display:none; white-space:pre-line;}
+  .acciones{display:flex; gap:12px; margin-top:26px; flex-wrap:wrap; justify-content:flex-end;}
+  /* resultados */
+  .marcador{text-align:center; padding:10px 0 24px;}
+  .marcador .pct{font-size:3.4rem; font-weight:800;}
+  .marcador .pct.aprobado{color:var(--verde);}
+  .marcador .pct.suspenso{color:var(--rojo);}
+  .marcador .veredicto{font-size:1.2rem; font-weight:700; margin-top:4px;}
+  .stats{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin:18px 0 8px;}
+  .stat{background:var(--fondo); border-radius:10px; padding:12px 22px; text-align:center; min-width:110px;}
+  .stat b{display:block; font-size:1.5rem;}
+  .stat span{font-size:.8rem; color:var(--gris);}
+  .revision{margin-top:26px;}
+  .rev-item{border:1px solid var(--borde); border-left:4px solid var(--rojo); border-radius:8px; padding:14px 18px; margin-bottom:12px; background:#fff;}
+  .rev-item.acierto{border-left-color:var(--verde);}
+  .rev-item .rq{font-weight:600; margin-bottom:8px;}
+  .rev-item .rr{font-size:.9rem; margin:3px 0;}
+  .rev-item .rr.correcta{color:var(--verde);}
+  .rev-item .rr.tuya{color:var(--rojo);}
+  .filtros-rev{display:flex; gap:8px; margin-bottom:14px;}
+  footer{text-align:center; font-size:.75rem; color:var(--gris); padding:14px;}
+  @media(max-width:600px){ .tarjeta{padding:20px 16px;} .acciones{justify-content:stretch;} .acciones button{flex:1;} }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>📧 Demo Examen IT-Txartela · Outlook 2010</h1>
+    <div class="sub">Recopilación Agosto 2019 · 249 preguntas únicas</div>
+  </div>
+  <div id="timer">00:00</div>
+</header>
+
+<main>
+  <!-- PANTALLA INICIO -->
+  <section id="inicio" class="tarjeta">
+    <h2>Configura tu examen</h2>
+    <p style="color:var(--gris); font-size:.95rem;">Se seleccionarán preguntas al azar de la recopilación. En el examen real de IT-Txartela suele haber unas 35-40 preguntas.</p>
+
+    <div class="campo">
+      <label>Número de preguntas</label>
+      <div class="chips" id="chips-num">
+        <button class="chip" data-v="10">10</button>
+        <button class="chip" data-v="20">20</button>
+        <button class="chip activo" data-v="40">40</button>
+        <button class="chip" data-v="all">Todas</button>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label>Tipo de preguntas</label>
+      <div class="chips" id="chips-tipo">
+        <button class="chip activo" data-v="mixto">Teóricas + prácticas</button>
+        <button class="chip" data-v="mc">Solo teóricas</button>
+        <button class="chip" data-v="pr">Solo prácticas</button>
+      </div>
+      <div class="nota">Las prácticas muestran la acción a realizar; tú te autoevalúas al ver la solución.</div>
+    </div>
+
+    <div class="campo">
+      <label>Corrección</label>
+      <div class="chips" id="chips-modo">
+        <button class="chip activo" data-v="inmediata">Inmediata (modo estudio)</button>
+        <button class="chip" data-v="final">Al final (modo examen)</button>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label>Tiempo</label>
+      <div class="chips" id="chips-tiempo">
+        <button class="chip activo" data-v="0">Sin límite</button>
+        <button class="chip" data-v="30">30 s/pregunta</button>
+        <button class="chip" data-v="45">45 s/pregunta</button>
+      </div>
+      <div class="nota">El tiempo es global: nº de preguntas × segundos elegidos. Al agotarse, el examen se corrige automáticamente.</div>
+    </div>
+
+    <div class="acciones" style="justify-content:center;">
+      <button class="principal" id="btn-empezar">Empezar examen</button>
+    </div>
+  </section>
+
+  <!-- PANTALLA PREGUNTA -->
+  <section id="examen" class="tarjeta" style="display:none;">
+    <div class="barra-progreso"><div id="progreso"></div></div>
+    <div class="meta"><span id="contador"></span><span id="tipo-info"></span></div>
+    <span class="etiqueta teorica" id="etq">Teórica</span>
+    <div class="enunciado" id="enunciado"></div>
+    <div class="opciones" id="opciones"></div>
+    <div class="solucion" id="solucion"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="acciones">
+      <button class="secundario" id="btn-abandonar">Terminar ya</button>
+      <button class="secundario" id="btn-ver-sol" style="display:none;">Mostrar solución</button>
+      <button class="secundario" id="btn-fallo" style="display:none;">✗ La fallé</button>
+      <button class="principal" id="btn-acierto" style="display:none;">✓ La sabía</button>
+      <button class="principal" id="btn-confirmar" disabled>Confirmar</button>
+      <button class="principal" id="btn-siguiente" style="display:none;">Siguiente →</button>
+    </div>
+  </section>
+
+  <!-- PANTALLA RESULTADOS -->
+  <section id="resultados" class="tarjeta" style="display:none;">
+    <div class="marcador">
+      <div class="pct" id="pct"></div>
+      <div class="veredicto" id="veredicto"></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="st-aciertos" style="color:var(--verde)">0</b><span>Aciertos</span></div>
+      <div class="stat"><b id="st-fallos" style="color:var(--rojo)">0</b><span>Fallos</span></div>
+      <div class="stat"><b id="st-blanco" style="color:var(--gris)">0</b><span>Sin responder</span></div>
+      <div class="stat"><b id="st-tiempo">–</b><span>Tiempo</span></div>
+    </div>
+    <div class="acciones" style="justify-content:center;">
+      <button class="principal" id="btn-repetir">Nuevo examen</button>
+      <button class="secundario" id="btn-repetir-fallos">Repetir solo las falladas</button>
+    </div>
+    <div class="revision">
+      <h2>Revisión</h2>
+      <div class="filtros-rev chips">
+        <button class="chip activo" data-v="fallos">Solo fallos</button>
+        <button class="chip" data-v="todas">Todas</button>
+      </div>
+      <div id="lista-revision"></div>
+    </div>
+  </section>
+</main>
+
+<footer>Demo generada a partir de «Outlook 2010 (recopilación Agosto 2019).pdf» · Solo para práctica personal</footer>
+
+<script>
+const BANCO = [{"t":"mc","q":"Utilizando el programa Outlook 2010 instalado en mi puesto de trabajo podría abrir el correo de otra persona.","o":["Verdadero.","Falso."],"c":[0],"p":1},{"t":"mc","q":"Elija las opciones que Microsoft Outlook permite configurar","o":["Definir con qué frecuencia de tiempo se comprueba si hay mensajes nuevos","Que al pasar el ratón por encima de un mensaje de la bandeja de entrada se despliegue automáticamente la bandeja de entrada","Solicitar confirmación de lectura para los mensajes enviados nuevos","Solicitar confirmación de que un mensaje ha sido reenviado por el destinatario"],"c":[0,2],"p":1},{"t":"mc","q":"¿Qué combinación de teclas es utilizada para ocultar el panel de exploración?","o":["Alt + F1.","Ctrl + F4.","Mayus + F1.","Ctrl + F1."],"c":[0],"p":1},{"t":"pr","q":"Borre el mensaje seleccionado, sin hacer uso del teclado y sin abrir el mensaje.","s":"PESTAÑA INICIO>ELIMINAR","p":1},{"t":"mc","q":"¿Qué indica el elemento recuadrado en rojo?","o":["Que es una cita que ya no se encuentra disponible.","Que es una cita recurrente.","Que es una cita que ha sido modificada.","Ninguna de las opciones es correcta"],"c":[1],"p":2},{"t":"mc","q":"¿Qué combinación de teclas es utilizada para acceder a la opción 'Ir a la fecha'?","o":["Ctrl + 1.","Ctrl + I.","Ctrl + F.","Alt + F."],"c":[1],"p":2},{"t":"mc","q":"Es posible mandar un SMS desde Outlook","o":["No, no es posible","Sí, es posible"],"c":[1],"p":2},{"t":"mc","q":"¿Cuál es la extensión de los archivo de datos de Outlook?","o":[".eml",".vcf",".pst",".xml"],"c":[2],"p":2},{"t":"mc","q":"¿Qué combinación de teclas es utilizada para cortar un texto seleccionado?","o":["Ninguna de las opciones es correcta","Ctrl + P","Alt + X","Ctrl + C"],"c":[0],"p":3},{"t":"mc","q":"Si trabajamos con Outlook 2010 y recibimos un email cuyo texto no tiene ningún formato, Outlook automáticamente le asignará formato HTML.","o":["Verdadero.","Falso."],"c":[0],"p":3},{"t":"mc","q":"No hace falta estar conectado a Internet para enviar un nuevo correo.","o":["Falso.","Verdadero."],"c":[0],"p":3},{"t":"mc","q":"¿Qué combinación de teclas es utilizada para visualizar el panel de correo?","o":["Ctrl + C.","Alt + 2.","Ctrl + 1.","Alt + 1."],"c":[2],"p":3},{"t":"mc","q":"¿Qué nombre recibe el elemento enmarcado en rojo?","o":["Ficha Archivo","Cinta de opciones","Botón Archivo","Menú Archivo"],"c":[0],"p":4},{"t":"mc","q":"¿Qué combinación de teclas es utilizada para visualizar el panel de notas?","o":["Alt + 5.","Ctrl + P.","Ctrl + 5.","Ctrl + N."],"c":[2],"p":4},{"t":"pr","q":"Cree una nueva cita","s":"PESTAÑA INICIO>COMANDO NUEVA CITA","p":4},{"t":"pr","q":"Visualice el calendario en la primera semana (1-7) del mes de octubre. No es posible utilizar la barra de menús","s":"HACER CLIC EN EL AREA SEÑALADA (semana 1-7 del calendario en miniatura)","p":5},{"t":"mc","q":"¿Qué se puede ver en el diario?","o":["Reuniones programadas","Tareas apuntadas","Direcciones de Internet","Documentos de Office"],"c":[0,1,3],"p":5},{"t":"mc","q":"¿Cómo se pueden mover los mensajes de la Bandeja de entrada a una subcarpeta de creación propia que está debajo de ella?","o":["Manualmente, arrastrando los mensajes hasta la nueva carpeta","Automáticamente, creando una regla que mande los mensajes a la nueva carpeta","No se pueden mover mensajes entre carpetas","Con la opción de 'Pegar mensajes' se copiarán a la nueva carpeta"],"c":[0,1],"p":5},{"t":"mc","q":"La confirmación de lectura es obligatoria si así lo configura el redactor del correo electrónico.","o":["Verdadero.","Falso."],"c":[1],"p":6},{"t":"pr","q":"Cree una nueva reunión","s":"PESTAÑA INICIO>COMANDO NUEVA REUNIÓN","p":6},{"t":"mc","q":"¿Qué combinación de teclas es utilizada para visualizar el cuadro de diálogo de impresión?","o":["Ctrl + P","Alt + I","Ctrl + I","Ctrl + H"],"c":[0],"p":6},{"t":"mc","q":"Outlook 2010 no permite guardar dos contactos para una misma organización.","o":["Falso.","Verdadero."],"c":[0],"p":6},{"t":"mc","q":"¿Qué combinación de teclas es utilizada para visualizar el panel de contactos?","o":["Alt + 3.","Alt + 4.","Ctrl + 3.","Ctrl + C."],"c":[2],"p":7},{"t":"mc","q":"¿Qué indica el prefijo 'RV:' en el campo asunto de un correo electrónico?","o":["Que es un mensaje protegido mediante un password.","Que es un mensaje oculto.","Que es una respuesta a un mensaje anterior.","Que es un mensaje enviado a personas a las que el mensaje no estaba destinado originalmente."],"c":[3],"p":7},{"t":"mc","q":"Si hablamos del formato del texto de un correo electrónico. ¿Qué significan las siglas RTF?","o":["Html.","Texto Enriquecido.","Texto sin formato.","Ninguna de las opciones es correcta"],"c":[1],"p":8},{"t":"mc","q":"¿Qué nombre recibe el elemento enmarcado en rojo?","o":["Barra de herramientas de acceso directo","Cinta de opciones","Minibarra de herramientas","Botón de Office"],"c":[2],"p":8},{"t":"mc","q":"Outlook 2010 incorpora en la misma aplicación:","o":["Una herramienta de organización personal.","Una herramienta de descarga vía FTP.","Un programa de gestión de correo electrónico.","Un programa de navegación."],"c":[0,2],"p":9},{"t":"mc","q":"¿Qué combinación de teclas es utilizada para pegar un texto seleccionado?","o":["Ctrl + V","Alt + V","Ctrl + P","Ctrl + C"],"c":[0],"p":9},{"t":"mc","q":"Con Outlook 2010 podemos acceder a cuentas de Hotmail.","o":["Verdadero.","Falso."],"c":[0],"p":10},{"t":"mc","q":"¿Cuál de los siguientes formatos es el predeterminado por Outlook para redactar los mensajes?","o":["Texto sin formato.","Texto enriquecido.","Html.","Ninguna de las opciones es correcta"],"c":[2],"p":10},{"t":"mc","q":"Seleccione los posibles estados de una tarea","o":["No comenzada nuevos","A la espera de otra persona nuevos","Cancelada","En curso nuevos"],"c":[0,1,3],"p":10},{"t":"mc","q":"Outlook 2010 permite asociar una imagen a cada uno de nuestros contactos.","o":["Falso.","Verdadero."],"c":[1],"p":10},{"t":"mc","q":"¿Qué combinación de teclas es utilizada para copiar un texto seleccionado?","o":["Alt + V","Ctrl + V","Ctrl + P","Ctrl + C"],"c":[3],"p":11},{"t":"mc","q":"Una lista de distribución es...","o":["Ambas son correctas.","Direcciones con características en común.","Una colección de direcciones.","Ninguna de las opciones es correcta"],"c":[0],"p":11},{"t":"mc","q":"¿Con cuáles de estas opciones se puede establecer una regla?","o":["Hacer que cuando llegue un mensaje se copie a una carpeta","Hacer que cuando llegue un mensaje se mueva a una carpeta","Hacer que el remitente se incluya en nuestra libreta de direcciones","Hacer que el mensaje sea eliminado"],"c":[0,1,3],"p":11},{"t":"mc","q":"Seleccione las acciones que se pueden realizar desde el grupo Eliminar con un correo recibido","o":["Eliminar","Descartar","Ignorar","Limpiar"],"c":[0,2,3],"p":12},{"t":"pr","q":"Configure la siguiente cita para que se repita todos los viernes de cada mes haciendo uso de la barra de herramientas.","s":"PERIODICIDAD > VIERNES","p":12},{"t":"mc","q":"54 - ¿Qué botón de la barra de herramientas es utilizado para responder a todos los destinatarios de un mismo correo?","o":["El botón 'Responder a todos'.","El botón 'Reenviar'.","El botón 'Responder'.","Ninguna de las opciones es correcta"],"c":[0],"p":14},{"t":"mc","q":"55 - ¿Qué se puede enviar en un mensaje de Microsoft Outlook?","o":["Sólo archivos adjuntos (todo tipo de archivos)","Texto escrito en el cuerpo del mensaje y/o archivos adjuntos","Sólo texto escrito en el cuerpo del mensaje","Sólo archivos adjuntos pertenecientes a Microsoft Office (Excel, Access, Word, Power Point)"],"c":[1],"p":14},{"t":"mc","q":"56 - ¿Cuál de los siguientes formatos es el predeterminado por Outlook para redactar los mensajes?","o":["Texto sin formato.","Texto enriquecido.","Html.","Ninguna de las opciones es correcta"],"c":[2],"p":14},{"t":"mc","q":"57 - ¿Se puede trabajar con Outlook sin tener conexión al servidor Exchange?","o":["Sí, se puede pero sólo desde casa","Ninguna de las opciones es correcta","No, no se puede","Sí, se puede"],"c":[0],"p":14},{"t":"mc","q":"58 - ¿Cómo se pueden mover los mensajes de la Bandeja de entrada a una subcarpeta de creación propia que está debajo de ella?","o":["Manualmente, arrastrando los mensajes hasta la nueva carpeta","Automáticamente, creando una regla que mande los mensajes a la nueva carpeta","No se pueden mover mensajes entre carpetas","Con la opción de 'Pegar mensajes' se copiarán a la nueva carpeta"],"c":[0,1],"p":14},{"t":"mc","q":"59 - ¿A qué pertenecen los elementos seleccionados?","o":["Al panel de tareas.","Al explorador de carpetas.","Al panel de navegación.","Al panel de lectura."],"c":[2],"p":14},{"t":"pr","q":"60 - Acceda a la ayuda haciendo uso del teclado.","s":"F1","p":14},{"t":"mc","q":"61 - ¿Qué combinación de teclas es utilizada para copiar un texto seleccionado?","o":["Alt + V","Ctrl + V","Ctrl + P","Ctrl + C"],"c":[3],"p":15},{"t":"mc","q":"62 - Acceder al correo de otra persona sólo es posible si éste le ha dado permiso, mediante la configuración de Outlook para hacerlo","o":["Verdadero.","Falso."],"c":[0],"p":15},{"t":"pr","q":"65 - Solicitar una confirmación de lectura para el mensaje actual","s":"PESTAÑA OPCIONES>SOLICITAR UNA CONFIRMACIÓN DE LECTURA","p":15},{"t":"mc","q":"66 - ¿Es posible declinar una invitación a una reunión?","o":["Sí, además de aceptar o enviar una duda, es posible declinar la invitación","No, sólo se puede aceptar o enviar un mensaje diciendo que aún no se puede confirmar","No, el programa obliga a aceptar la invitación","Ninguna de las opciones es correcta"],"c":[0],"p":15},{"t":"mc","q":"67 - La opción Responder se utiliza para responder solo a la persona que nos envía el mensaje","o":["Verdadero.","Falso."],"c":[0],"p":15},{"t":"mc","q":"68 - Si hablamos del formato del texto de un correo electrónico. ¿Qué significan las siglas RTF?","o":["Html.","Texto Enriquecido.","Texto sin formato.","Ninguna de las opciones es correcta"],"c":[1],"p":15},{"t":"mc","q":"69 - ¿Qué nombre recibe el elemento enmarcado en rojo? (captura: botón Archivo resaltado en la ventana principal de Outlook)","o":["Ficha Archivo","Cinta de opciones","Botón Archivo","Menú Archivo"],"c":[0],"p":15},{"t":"mc","q":"70 - ¿Qué indica el elemento recuadrado en rojo? (captura: icono de sobre abierto junto a un mensaje de la lista)","o":["Que el email ha sido renviado","Que el email ha sido leído.","Que el email ha sido recibido por parte del destinatario y se ha confirmado la lectura.","Que el email ha sido respondido"],"c":[1],"p":16},{"t":"mc","q":"51 - En Outlook 2010, la lista de carpetas estándar la debe definir el usuario.","o":["Falso.","Verdadero."],"c":[0],"p":16},{"t":"mc","q":"27 - ¿Qué nos indica el siguiente correo electrónico? (captura: mensaje nuevo con 'Alicia' en el campo Para)","o":["Que el mensaje se va a responder con el archivo adjunto.","Que el mensaje ha sido recibido con el archivo adjunto.","Que es un mensaje recibido","Que el mensaje se va a enviar a Alicia"],"c":[3],"p":16},{"t":"mc","q":"7 - ¿De dónde se recuperan las citas borradas del calendario?","o":["De la carpeta 'Elementos eliminados'","No es posible recuperar las citas borradas","Ninguna de las opciones es correcta","De la carpeta 'Elementos del calendario eliminados'"],"c":[0],"p":16},{"t":"pr","q":"14 - Cree una nueva reunión","s":"PESTAÑA INICIO>NUEVA REUNIÓN","p":16},{"t":"pr","q":"64 - ¿Dónde tendríamos que ir para insertar una firma?","s":"PESTAÑA INSERTAR>FIRMA>FIRMAS","p":17},{"t":"mc","q":"47 - ¿Qué indica el elemento recuadrado en rojo? (captura: 'Elementos: 45' en la barra de estado con la Bandeja de entrada seleccionada)","o":["El número de elementos (correos) sin leer de la carpeta seleccionada.","El número de elementos (correos) de la bandeja de entrada.","El número de elementos (correos) sin leer de la bandeja de entrada.","El número de elementos (correos) de la carpeta seleccionada."],"c":[1],"p":17},{"t":"mc","q":"52 - No hace falta estar conectado a Internet para crear una nueva cuenta de correo.","o":["Verdadero.","Falso."],"c":[1],"p":17},{"t":"mc","q":"2 - ¿Qué condiciones deben darse para que un usuario pueda ver el calendario de un grupo de usuarios y planificar reuniones?","o":["Se debe tener permiso de cada uno de los usuarios del grupo","El calendario de cada uno de los usuarios del grupo debe estar organizado de la misma forma","Todas las personas del grupo deben estar conectadas a un servidor Exchange","Las personas que pertenecen al grupo deben estar conectadas al mismo tiempo"],"c":[0,2],"p":17},{"t":"pr","q":"53 - Visualice el campo CCO para el mensaje actual","s":"PESTAÑA OPCIONES>CCO","p":17},{"t":"mc","q":"36 - ¿Qué indica el elemento recuadrado en rojo? (captura: icono del panel de exploración junto a los botones Correo/Calendario/Contactos)","o":["Un acceso del panel de exploración que apunta a la sección 'tareas'.","Un acceso del panel de exploración que apunta a la sección 'notas'.","Ninguna de las respuestas anteriores es correcta.","Un acceso del panel de exploración que apunta a la sección 'diario'."],"c":[3],"p":18},{"t":"pr","q":"32 - Asigne al texto seleccionado el color morado (la última opción de los colores estándar)","s":"PESTAÑA MENSAJE>COLOR DE FUENTE>MORADO","p":18},{"t":"mc","q":"40 - Una lista de distribución es...","o":["Ambas son correctas.","Direcciones con características en común.","Una colección de direcciones.","Ninguna de las opciones es correcta"],"c":[0],"p":18},{"t":"mc","q":"63 - En la lista global de direcciones aparecen:","o":["Las direcciones de correo electrónico de nuestra agenda.","Las direcciones de correo electrónico de las personas a las que hemos enviado un correo.","Las direcciones de correo electrónico de todas las personas de su red.","Las direcciones de correo electrónico de las personas de las que hemos recibido un correo."],"c":[2],"p":18},{"t":"mc","q":"27 - En la ficha Inicio hay un grupo con el nombre 'Pasos rápidos' donde sus iconos permiten realizar varias acciones en un solo clic.","o":["Falso","Verdadero"],"c":[1],"p":19},{"t":"mc","q":"30 - Al ejecutar el comando 'Guardar como' teniendo seleccionado un mensaje ¿con qué extensión se guardan los mensajes?","o":["msg","olk","eml","out"],"c":[0],"p":19},{"t":"mc","q":"33 - La confirmación de lectura es obligatoria si así lo configura el redactor del correo electrónico.","o":["Verdadero.","Falso."],"c":[1],"p":19},{"t":"mc","q":"¿Qué permite hacer la función de Autoarchivar?","o":["Permite mover los elementos antiguos a un archivo de almacenamiento de este equipo","Permite archivar los correos de gran tamaño en una carpeta externa","Permite almacenar los correos que contengan datos adjuntos en la carpeta de Elementos eliminados"],"c":[0],"p":19},{"t":"mc","q":"Al crear un mensaje de correo nuevo tenemos la posibilidad de crearlo como una hoja de Excel","o":["Verdadero","Falso"],"c":[0],"p":19},{"t":"mc","q":"¿Qué combinación de teclas es utilizada para mover un elemento a otra carpeta?","o":["Ctrl+Mayús+V","Ctrl+Mayús+O","Ctrl+Mayús+M"],"c":[0],"p":19},{"t":"mc","q":"¿Qué combinación de teclas es utilizada para eliminar un elemento que se encuentra seleccionado?","o":["Ctrl+S","Ctrl+D","Ctrl+E"],"c":[1],"p":19},{"t":"mc","q":"¿Qué tipo de fichero se crea cuando se crea una carpeta para trabajar sin conexión?","o":["Fichero .pst","Fichero .app","Fichero .ost"],"c":[2],"p":20},{"t":"mc","q":"10 - Elija la frase correcta:","o":["Tras instalar la aplicación Microsoft Outlook hay que configurar las cuentas de correo a utilizar","Tras instalar la aplicación Microsoft Outlook hay que agregar la cuenta de correo que ofrece Outlook","En Microsoft Outlook sólo se puede tener configurada una cuenta de correo","Tras instalar la aplicación Microsoft Outlook se puede comenzar a enviar y recibir mensajes"],"c":[0],"p":20},{"t":"mc","q":"11 - ¿Es posible que alguien pueda tener permisos sobre mi Calendario y pueda borrar citas creadas por mí?","o":["Sólo puede borrar las citas, la persona que las ha creado","No, no es posible","Sí, cualquier persona que acceda al calendario puede borrar citas","Sí, si es posible, dándole el permiso adecuado"],"c":[3],"p":20},{"t":"mc","q":"12 - ¿Qué sucede si a una cita le agregamos asistentes?","o":["No es posible agregar asistentes a una cita","Que la cita pasa a ser en una reunión","No sucede nada","Que la cita pasa a ser una tarea"],"c":[1],"p":20},{"t":"pr","q":"13 - Cambie el formato del mensaje a Texto enriquecido","s":"PESTAÑA FORMATO DE TEXTO>TEXTO ENRIQUECIDO","p":20},{"t":"mc","q":"14 - ¿Qué mensajes se guardan en la carpeta 'borrador'?","o":["Los mensajes enviados.","Los mensajes eliminados.","Los mensajes que no se han terminado de redactar.","Los mensajes recibidos."],"c":[2],"p":20},{"t":"pr","q":"15 - ¿Dónde tendríamos que ir para insertar una firma?","s":"PESTAÑA INSERTAR>(COMANDO FIRMA>FIRMAS)","p":21},{"t":"mc","q":"16 - Outlook 2010 permite hacer el seguimiento de los mensajes ya enviados.","o":["Falso.","Verdadero."],"c":[1],"p":21},{"t":"mc","q":"17 - ¿Qué indica el elemento recuadrado en rojo? (captura: campo CC de un mensaje nuevo recuadrado en rojo)","o":["Un campo donde introduciré la dirección de correo de aquella persona a la que deseo enviarle una copia oculta del mensaje.","Ninguna de las opciones es correcta","Un campo donde introduciré la dirección de correo de aquella persona a la que deseo enviarle una copia del mensaje.","Un campo donde introduciré la dirección de correo del destinatario del mensaje."],"c":[2],"p":21},{"t":"mc","q":"18 - ¿Qué correos se encuentran en la bandeja de entrada?","o":["Sólo los correos que no hemos leído.","Sólo los correos ya leídos.","Los correos que hemos enviado y recibido.","Sólo los correos que hemos recibido."],"c":[3],"p":21},{"t":"mc","q":"19 - Es posible asignar una categoría a una nota","o":["Verdadero","Falso"],"c":[0],"p":21},{"t":"mc","q":"20 - ¿Qué combinación de teclas es utilizada para visualizar el panel de contactos?","o":["Alt + 3.","Alt + 4.","Ctrl + 3.","Ctrl + C."],"c":[2],"p":21},{"t":"mc","q":"21 - Cuando buscamos un mensaje en Microsoft Outlook se pueden definir parámetros como:","o":["En qué bandeja y/o subcarpeta buscarlo","Qué tipo de datos adjuntos lleva (Excel, Word, etc.)","El tipo de prioridad del mensaje","El rango de fechas dentro del cual se recibió el mensaje"],"c":[0,2,3],"p":22},{"t":"mc","q":"22 - No se pueden crear varias cuentas de correo para un mismo usuario.","o":["Falso.","Verdadero."],"c":[0],"p":22},{"t":"mc","q":"23 - ¿Es posible eliminar una cita periódica completa?","o":["No, no es posible eliminar una cita periódica","Sí, si es posible, pero hay que ir eliminando una por una las citas creadas.","Sólo es posible eliminar la primera o la última cita de una cita periódica","Sí, si es posible eliminar una cita periódica"],"c":[3],"p":22},{"t":"mc","q":"24 - ¿Se puede trabajar con Outlook sin tener conexión al servidor Exchange?","o":["Sí, se puede pero sólo desde casa","Ninguna de las opciones es correcta","No, no se puede","Sí, se puede"],"c":[0],"p":22},{"t":"mc","q":"25 - ¿Qué indica el elemento recuadrado en rojo? (captura: icono del panel de exploración junto a los botones Correo/Calendario/Contactos)","o":["Un acceso del panel de exploración que apunta a la sección 'tareas'.","Un acceso del panel de exploración que apunta a la sección 'notas'.","Ninguna de las respuestas anteriores es correcta.","Un acceso del panel de exploración que apunta a la sección 'diario'."],"c":[3],"p":22},{"t":"mc","q":"26 - El campo CC permite poner a personas en copia oculta","o":["Verdadero.","Falso."],"c":[1],"p":22},{"t":"mc","q":"42 - ¿Cómo se borran los mensajes almacenados en la carpeta 'Elementos eliminados'?","o":["Nunca se eliminan, por si en algún momento los queremos recuperar","Al cerrar el programa, si así lo hemos configurado","Sólo de forma manual.","Ninguna de las opciones es correcta"],"c":[1],"p":22},{"t":"mc","q":"43 - Desde Outlook no podrá añadir elementos nuevos en la lista global de direcciones.","o":["Falso.","Verdadero."],"c":[1],"p":22},{"t":"mc","q":"44 - ¿Qué combinación de teclas es utilizada para ocultar el panel de exploración?","o":["Alt + F1.","Ctrl + F4.","Mayus + F1.","Ctrl + F1."],"c":[0],"p":22},{"t":"mc","q":"45 - Es muy importante que si adjunta un documento, el destinatario posea el Software necesario para poder abrirlo, de lo contrario, no podrá acceder a él.","o":["Falso.","Verdadero."],"c":[1],"p":23},{"t":"mc","q":"46 - Seleccione las acciones que se pueden realizar desde el grupo Eliminar con un correo recibido","o":["Eliminar","Descartar","Ignorar","Limpiar"],"c":[0,2,3],"p":23},{"t":"mc","q":"47 - El panel de lectura le permitirá ver las primeras líneas de sus correos sin necesidad de abrirlos.","o":["Verdadero.","Falso."],"c":[0],"p":23},{"t":"pr","q":"48 - Haga que Outlook nos avise una hora antes del comienzo del evento.","s":"PESTAÑA CITA>GRUPO OPCIONES>DESPLEGABLE AVISO (15 MINUTOS)>1 HORA","p":23},{"t":"mc","q":"50 - ¿Es posible mandar por correo electrónico una nota de Outlook?","o":["Sí, es posible","No, no es posible"],"c":[0],"p":23},{"t":"mc","q":"51 - ¿Qué combinación de teclas es utilizada para acceder a la libreta de direcciones?","o":["Ctrl + Mayús L.","Ctrl + Mayús A.","Ctrl + Mayús B.","Ctrl + Mayús D."],"c":[2],"p":23},{"t":"pr","q":"52 - Solicitar una confirmación de lectura para el mensaje actual","s":"PESTAÑA OPCIONES>SOLICITAR UNA CONFIRMACIÓN DE LECTURA","p":24},{"t":"mc","q":"53 - ¿Qué nombre recibe el elemento enmarcado en rojo? (captura: cinta de opciones completa recuadrada en rojo)","o":["Botón de Office","Cinta de opciones","Barra de título","Barra de herramientas de acceso directo"],"c":[1],"p":24},{"t":"mc","q":"54 - ¿De dónde se recuperan las citas borradas del calendario?","o":["De la carpeta 'Elementos eliminados'","No es posible recuperar las citas borradas","Ninguna de las opciones es correcta","De la carpeta 'Elementos del calendario eliminados'"],"c":[0],"p":24},{"t":"mc","q":"55 - ¿Se puede eliminar un grupo de contactos?","o":["No, una vez hecha no se puede","Es posible eliminarlo, pero debe hacerse borrando uno a uno los contactos que la forman","Es posible eliminarlo, pero primero se tienen que borrar los contactos que lo forman.","Sí, un grupo de contactos puede eliminarse en cualquier momento"],"c":[3],"p":24},{"t":"mc","q":"56 - ¿Qué indica el prefijo 'RE:' en el campo asunto de un correo electrónico?","o":["Que es una respuesta a un mensaje anterior.","Que es un mensaje recuperado de la papelera de reciclaje.","Que es un mensaje oculto.","Que es un mensaje que se encuentra en la papelera de reciclaje."],"c":[0],"p":24},{"t":"mc","q":"57 - No hace falta estar conectado a Internet para crear una nueva cuenta de correo.","o":["Verdadero.","Falso."],"c":[0],"p":24},{"t":"mc","q":"58 - ¿Cuál de los siguientes campos es necesario rellenar para poder enviar un mensaje?","o":["El campo 'Cco'.","El campo 'Para'.","Cualquiera de ellos sería suficiente.","El campo 'Cc'."],"c":[2],"p":25},{"t":"mc","q":"59 - Un mensaje redactado pero no enviado queda guardado en la carpeta.","o":["Ninguna de las opciones es correcta","Carpeta de entrada.","Bandeja de salida.","Carpeta borradores."],"c":[3],"p":25},{"t":"mc","q":"60 - ¿Cuál de los siguientes formatos es el predeterminado por Outlook para redactar los mensajes?","o":["Texto sin formato.","Texto enriquecido.","Html.","Ninguna de las opciones es correcta"],"c":[2],"p":25},{"t":"mc","q":"61 - ¿Qué nombre recibe el elemento enmarcado en rojo? (captura: barra pequeña de iconos en la parte superior izquierda de la ventana recuadrada en rojo)","o":["Barra de herramientas de acceso directo","Cinta de opciones","Minibarra de herramientas","Botón de Office"],"c":[2],"p":25},{"t":"mc","q":"62 - ¿Con cuáles de estas opciones se puede establecer una regla?","o":["Hacer que cuando llegue un mensaje se copie a una carpeta","Hacer que cuando llegue un mensaje se mueva a una carpeta","Hacer que el remitente se incluya en nuestra libreta de direcciones","Hacer que el mensaje sea eliminado"],"c":[0,1,3],"p":25},{"t":"mc","q":"63 - Outlook 2010 no permite guardar dos contactos para una misma organización.","o":["Falso.","Verdadero."],"c":[0],"p":25},{"t":"mc","q":"64 - Outlook permite imprimir los documentos adjuntos, pero no el contenido de los correos electrónicos.","o":["Falso.","Verdadero."],"c":[0],"p":25},{"t":"mc","q":"65 - No hace falta estar conectado a Internet para enviar un nuevo correo.","o":["Falso.","Verdadero."],"c":[0],"p":25},{"t":"mc","q":"66 - Si redactamos un correo en formato HTML y se lo enviamos a una persona cuyo gestor de correo no soporta dicho formato...","o":["Ninguna de las opciones es correcta","Le llegará el correo en blanco ya que su gestor no lo puede interpretar.","No le llegará el correo.","Le llegará el correo sin formato."],"c":[1],"p":25},{"t":"mc","q":"67 - Dependiendo de la configuración de su cuenta de correo puede decidir si los mensajes se envían directamente o si se almacenan en la carpeta de salida.","o":["Falso.","Verdadero."],"c":[1],"p":26},{"t":"pr","q":"68 - Configure la siguiente cita para que se repita todos los viernes de cada mes haciendo uso de la barra de herramientas.","s":"PESTAÑA CITA>PERIODICIDAD>FRECUENCIA SEMANAL>VIERNES","p":26},{"t":"mc","q":"69 - Detecte los errores en la siguiente dirección de correo electrónico: ana.baranda@yahoo","o":["Yahoo es un servidor que no proporciona cuentas de correo","Debe existir la indicación de tipo de dominio","No debe existir un punto que separe el nombre y el apellido","El nombre de usuario debe estar siempre en mayúsculas"],"c":[1],"p":26},{"t":"mc","q":"70 - ¿Qué nombre recibe el elemento enmarcado en rojo? (captura: pestaña Inicio de la cinta recuadrada en rojo)","o":["Cinta de opciones","Ficha","Ninguna de las opciones es correcta","Barra de herramientas de acceso directo"],"c":[1],"p":26},{"t":"mc","q":"¿Qué requisito imprescindible debe darse para que un usuario pueda leer los mensajes de correo de otro usuario?","o":["Que ambos usuarios pertenezcan al mismo grupo","Que tenga permiso de usuario","Que tenga permiso de lectura"],"c":[2],"p":27},{"t":"mc","q":"¿Qué combinación de teclas es utilizada para empezar a crear una macro en Outlook?","o":["Alt+F8","Ctrl+M","Alt+M","Ninguna de las anteriores"],"c":[0],"p":27},{"t":"mc","q":"¿Qué combinación de teclas es utilizada para acceder a la bandeja de entrada?","o":["Ctrl+Mayús+I","Ctrl+Mayús+P","Ctrl+Mayús+B"],"c":[0],"p":27},{"t":"mc","q":"¿Es posible cambiar la semana laboral que viene en el calendario e incluirle más días?","o":["No es posible ya que viene determinada por Outlook","Sí incluso pudiendo establecer el primer día de la semana por el que queramos","Sí es posible pero estableciendo como primer día de la semana el lunes"],"c":[1],"p":27},{"t":"mc","q":"¿Qué es necesario crear para poder trabajar con Outlook sin estar conectado al servidor Exchange?","o":["Una carpeta sin conexión donde guardar la información mientras no se está conectado","Una carpeta sin conexión por cada carpeta de Outlook que vayamos a utilizar","No hay que crear nada"],"c":[0],"p":27},{"t":"pr","q":"2 - ¿Qué indica el elemento recuadrado en rojo? (captura: vista de calendario con el icono de flechas circulares recuadrado en un evento 'Mejoras EDI')","s":"CITA RECURRENTE","p":28},{"t":"mc","q":"3 - Si trabajamos con Outlook 2010 y recibimos un email cuyo texto no tiene ningún formato, Outlook automáticamente le asignará formato HTML.","o":["Verdadero.","Falso."],"c":[0],"p":28},{"t":"mc","q":"4 - ¿Qué indica el elemento recuadrado en rojo? (captura: icono del panel de exploración junto a los botones Correo/Calendario/Contactos)","o":["Un acceso del panel de exploración que apunta a la sección 'tareas'.","Un acceso del panel de exploración que apunta a la sección 'notas'.","Ninguna de las respuestas anteriores es correcta.","Un acceso del panel de exploración que apunta a la sección 'diario'."],"c":[3],"p":28},{"t":"pr","q":"5 - Visualice el calendario del mes de Octubre haciendo uso del panel de exploración.","s":"PULSAR LA FLECHA DE MES SIGUIENTE JUNTO A 'SEPTIEMBRE 2012' EN EL PANEL DE EXPLORACIÓN (recuadrada en rojo en la captura)","p":28},{"t":"mc","q":"6 - ¿Es posible abrir el calendario de Google en el Outlook?","o":["No, no es posible","Sí, es posible"],"c":[1],"p":28},{"t":"mc","q":"7 - ¿Qué botón de la barra de herramientas es utilizado para responder a todos los destinatarios de un mismo correo?","o":["El botón 'Responder a todos'.","El botón 'Reenviar'.","El botón 'Responder'.","Ninguna de las opciones es correcta"],"c":[0],"p":28},{"t":"mc","q":"En Outlook 2010 es posible organizar los correos recibidos por diferentes criterios","o":["Falso","Verdadero"],"c":[1],"p":29},{"t":"mc","q":"¿Qué correos se encuentran en la bandeja de entrada?","o":["Sólo los correos que no hemos leído.","Sólo los correos ya leídos.","Los correos que hemos enviado y recibido.","Sólo los correos que hemos recibido."],"c":[3],"p":29},{"t":"mc","q":"¿Es lo mismo Limpiar carpeta y Vaciar carpeta?","o":["No, no es lo mismo","No existe el comando Vaciar carpeta","No existe el comando Limpiar carpeta","Sí, es lo mismo"],"c":[0],"p":29},{"t":"mc","q":"La opción Responder se utiliza para responder a todos los destinatarios que recibieron el mensaje original","o":["Falso.","Verdadero."],"c":[0],"p":29},{"t":"mc","q":"Desde Outlook no podrá añadir elementos nuevos en la lista global de direcciones.","o":["Falso.","Verdadero."],"c":[1],"p":29},{"t":"pr","q":"Cambie el formato del mensaje a Texto enriquecido","s":"PESTAÑA FORMATO DE TEXTO>TEXTO ENRIQUECIDO","p":29},{"t":"mc","q":"Seleccione los posibles estados de una tarea","o":["No comenzada","A la espera de otra persona","Cancelada","En curso"],"c":[0,1,3],"p":29},{"t":"mc","q":"¿Cuál de los siguientes campos es necesario rellenar para poder enviar un mensaje?","o":["El campo 'Cco'.","El campo 'Para'.","Cualquiera de ellos sería suficiente.","El campo 'Cc'."],"c":[2],"p":30},{"t":"mc","q":"¿Es posible asignar una tarea a un contacto?","o":["No, las tareas son para uno mismo","Sí, es posible"],"c":[1],"p":30},{"t":"mc","q":"¿Es posible tener abierta la libreta de direcciones y escribir un correo a alguien desde ella?","o":["Ninguna de las opciones es correcta","No, la única manera de enviar un correo es desde la 'Bandeja de Entrada'","Sí, se puede seleccionar un contacto y utilizar la opción de 'Enviar correo'","La libreta de direcciones es un programa ajeno a Microsoft Outlook"],"c":[2],"p":30},{"t":"pr","q":"¿Qué indica el elemento recuadrado en rojo? (captura: botón del panel de navegación junto a Correo, Calendario y Contactos)","s":"TAREAS","p":30},{"t":"mc","q":"¿A qué pertenecen los elementos seleccionados? (captura: lista de carpetas Favoritos y cuenta recuadrada en rojo)","o":["Al panel de tareas.","Al explorador de carpetas.","Al panel de navegación.","Al panel de lectura."],"c":[2],"p":30},{"t":"mc","q":"Acceder al correo de otra persona sólo es posible si éste le ha dado permiso, mediante la configuración de Outlook para hacerlo","o":["Verdadero.","Falso."],"c":[0],"p":30},{"t":"mc","q":"¿Cómo se borran los mensajes almacenados en la carpeta 'Elementos eliminados'?","o":["Nunca se eliminan, por si en algún momento los queremos recuperar","Al cerrar el programa, si así lo hemos configurado","Sólo de forma manual.","Ninguna de las opciones es correcta"],"c":[1],"p":31},{"t":"pr","q":"¿Qué indica el elemento recuadrado en rojo? (captura: icono de sobre junto a un mensaje de la lista)","s":"MENSAJE REENVIADO","p":31},{"t":"mc","q":"Elija las opciones que Microsoft Outlook permite configurar","o":["Definir con qué frecuencia de tiempo se comprueba si hay mensajes nuevos","Que al pasar el ratón por encima de un mensaje de la bandeja de entrada se despliegue automáticamente la bandeja de entrada","Solicitar confirmación de lectura para los mensajes enviados","Solicitar confirmación de que un mensaje ha sido reenviado por el destinatario"],"c":[0,2],"p":31},{"t":"mc","q":"Marcar un mensaje como privado implica que sólo podrá ser leído por el destinatario.","o":["Verdadero.","Falso."],"c":[1],"p":31},{"t":"mc","q":"¿Qué indica el elemento recuadrado en rojo? (captura: 'Elementos: 45' en la barra de estado con la Bandeja de entrada seleccionada)","o":["El número de elementos (correos) sin leer de la carpeta seleccionada.","El número de elementos (correos) de la bandeja de entrada.","El número de elementos (correos) sin leer de la bandeja de entrada.","El número de elementos (correos) de la carpeta seleccionada."],"c":[1],"p":31},{"t":"mc","q":"El siguiente botón sirve para... (captura: botón 'No leído/Leído' del grupo Etiquetas)","o":["Para responder a las peticiones de confirmación de lectura.","Para filtrar la vista por mensajes leídos o por no leídos.","Para marcar un mensaje como leído o como no leído.","Ninguna de las opciones es correcta"],"c":[2],"p":32},{"t":"pr","q":"Desactive el panel de navegación.","s":"PESTAÑA VISTA>PANEL DE NAVEGACIÓN>DESACTIVADO","p":32},{"t":"mc","q":"Si redactamos un correo en formato HTML y se lo enviamos a una persona cuyo gestor de correo no soporta dicho formato...","o":["Ninguna de las opciones es correcta","Le llegará el correo en blanco ya que su gestor no lo puede interpretar.","No le llegará el correo.","Le llegará el correo sin formato."],"c":[1],"p":32},{"t":"mc","q":"El siguiente botón sirve para... (captura: icono 'A^' de agrandar fuente en el grupo Texto básico)","o":["Ninguna de las opciones es correcta","Para aplicar el formato Letra capital al texto seleccionado.","Aumentar el tamaño de la letra.","Poner en mayúsculas el texto seleccionado."],"c":[2],"p":32},{"t":"mc","q":"¿Es posible mandar por correo electrónico una nota de Outlook?","o":["Sí, es posible","No, no es posible"],"c":[0],"p":33},{"t":"mc","q":"En la lista global de direcciones aparecen:","o":["Las direcciones de correo electrónico de nuestra agenda.","Las direcciones de correo electrónico de las personas a las que hemos enviado un correo.","Las direcciones de correo electrónico de todas las personas de su red.","Las direcciones de correo electrónico de las personas de las que hemos recibido un correo."],"c":[2],"p":33},{"t":"mc","q":"¿Qué combinación de teclas es utilizada para acceder a la libreta de direcciones?","o":["Ctrl + Mayús L.","Ctrl + Mayús A.","Ctrl + Mayús B.","Ctrl + Mayús D."],"c":[2],"p":33},{"t":"mc","q":"Si está trabajando off-line y envía un correo electrónico. Este se guardará en:","o":["Ninguna de las respuestas anteriores es correcta.","La carpeta borrador.","La bandeja de salida.","La bandeja de entrada."],"c":[2],"p":33},{"t":"mc","q":"El panel de lectura le permitirá ver las primeras líneas de sus correos sin necesidad de abrirlos.","o":["Verdadero.","Falso."],"c":[0],"p":33},{"t":"pr","q":"Visualice el campo CCO para el mensaje actual","s":"PESTAÑA OPCIONES>CCO","p":33},{"t":"pr","q":"Visualice las opciones del panel de exploración haciendo uso del menú existente en dicho panel.","s":"OPCIONES DEL PANEL DE NAVEGACIÓN (flecha desplegable del panel)","p":34},{"t":"mc","q":"¿Por qué extensión es conocida una 'vCard'?","o":["Ninguna de las opciones es correcta",".vc",".vcf",".mvc"],"c":[1],"p":34},{"t":"mc","q":"Elija la frase correcta:","o":["Tras instalar la aplicación Microsoft Outlook hay que configurar las cuentas de correo a utilizar","Tras instalar la aplicación Microsoft Outlook hay que agregar la cuenta de correo que ofrece Outlook","En Microsoft Outlook sólo se puede tener configurada una cuenta de correo","Tras instalar la aplicación Microsoft Outlook se puede comenzar a enviar y recibir mensajes"],"c":[0],"p":34},{"t":"mc","q":"Todas las personas que reciben un correo electrónico podrán responder a aquellas personas que aparezcan en los campos 'Para', 'Cc' y 'Cco'.","o":["Falso.","Verdadero."],"c":[0],"p":34},{"t":"mc","q":"¿Qué indica el elemento recuadrado en rojo? (captura: campo 'Para...' de un mensaje nuevo recuadrado en rojo)","o":["Un campo donde introduciré la dirección de correo de aquella persona a la que deseo enviarle una copia del mensaje.","Ninguna de las opciones es correcta","Un campo donde introduciré la dirección de correo del destinatario del mensaje.","Un campo donde introduciré la dirección de correo de aquella persona a la que deseo enviarle una copia oculta del mensaje."],"c":[2],"p":34},{"t":"mc","q":"El campo CCO permite poner a personas en copia visible.","o":["Falso.","Verdadero."],"c":[0],"p":35},{"t":"mc","q":"No se pueden crear varias cuentas de correo para un mismo usuario.","o":["Falso.","Verdadero."],"c":[0],"p":35},{"t":"mc","q":"Detecte los errores en la siguiente dirección de correo electrónico: ana.baranda@yahoo","o":["Yahoo es un servidor que no proporciona cuentas de correo","Debe existir la indicación de tipo de dominio","No debe existir un punto que separe el nombre y el apellido","El nombre de usuario debe estar siempre en mayúsculas"],"c":[1],"p":35},{"t":"mc","q":"¿Es posible dar permiso sólo de lectura de mi calendario a otra persona?","o":["No, no es posible","Sí, si es posible"],"c":[1],"p":35},{"t":"mc","q":"La lista de carpetas es inalterable (no se puede añadir ni modificar ninguna carpeta).","o":["Falso.","Verdadero."],"c":[0],"p":35},{"t":"pr","q":"Haga que Outlook nos avise una hora antes del comienzo del evento.","s":"CITA>OPCIONES>DESPLEGABLE AVISO>1 HORA","p":35},{"t":"mc","q":"La combinación Ctrl + D sirve para...","o":["Eliminar el mensaje seleccionado.","Seleccionar todo.","Ninguna de las opciones es correcta","Alinear el texto."],"c":[0],"p":36},{"t":"mc","q":"Es posible asignar una categoría a una nota","o":["Verdadero","Falso"],"c":[0],"p":36},{"t":"mc","q":"¿Qué indica el elemento recuadrado en rojo? (captura: 'Bandeja de entrada (23)' recuadrada en rojo en Favoritos)","o":["Ninguna de las opciones es correcta","El número de mensajes que tenemos en la bandeja de entrada.","El número de mensajes sin leer que tenemos en la bandeja de entrada.","Que estamos redactando un mensaje."],"c":[2],"p":36},{"t":"pr","q":"Asigne el tipo de fuente 'Arial' al texto seleccionado haciendo del icono de la cinta de opciones.","s":"DESPLEGABLE DE FUENTE>ARIAL","p":36},{"t":"mc","q":"Al ejecutar el comando 'Guardar como' teniendo seleccionado un mensaje ¿con qué extensión se guardan los mensajes?","o":["msg","olk","eml","out"],"c":[0],"p":37},{"t":"mc","q":"Outlook permite reenviar las citas","o":["Falso","Verdadero"],"c":[1],"p":37},{"t":"mc","q":"¿Qué condiciones deben darse para que un usuario pueda ver el calendario de un grupo de usuarios y planificar reuniones?","o":["Se debe tener permiso de cada uno de los usuarios del grupo","El calendario de cada uno de los usuarios del grupo debe estar organizado de la misma forma","Todas las personas del grupo deben estar conectadas a un servidor Exchange","Las personas que pertenecen al grupo deben estar conectadas al mismo tiempo"],"c":[0,2],"p":37},{"t":"mc","q":"¿Es posible imprimir el calendario con lo que tenga apuntado en un mes concreto?","o":["No, no es posible","Ninguna de las opciones es correcta","Sólo es posible imprimir el calendario por día, no por mes","Sí, si es posible con la opción de Imprimir"],"c":[3],"p":37},{"t":"mc","q":"Dónde se almacenan los mensajes que son eliminados?","o":["En la carpeta 'Elementos eliminados'","En la carpeta 'Borrador'","En la carpeta 'Elementos descartados'","En la carpeta 'Papelera de reciclaje'"],"c":[0],"p":37},{"t":"mc","q":"¿Qué indica el elemento recuadrado en rojo? (captura: botón del panel de navegación recuadrado en rojo, junto a Correo, Calendario y Contactos)","o":["Un acceso del panel de exploración que apunta a la sección 'tareas'.","Un acceso del panel de exploración que apunta a la sección 'notas'.","Ninguna de las respuestas anteriores es correcta.","Un acceso del panel de exploración que apunta a la sección 'diario'."],"c":[3],"p":38},{"t":"mc","q":"En Outlook 2010, la lista de carpetas estándar la debe definir el usuario.","o":["Falso.","Verdadero."],"c":[0],"p":38},{"t":"mc","q":"¿Es posible incluir un enlace a una página web en el campo 'Asunto' de un mensaje de correo?","o":["Sólo es posible si el mensaje tiene adjunto un documento","No, no es posible. El campo 'Asunto' se utiliza solamente para dar título a un mensaje de correo","Sí, si es posible"],"c":[2],"p":39},{"t":"mc","q":"En Outlook el calendario nos permite establecer los días festivos del año e incluso fiestas religiosas","o":["Verdadero","Falso"],"c":[0],"p":39},{"t":"mc","q":"Suponga que le han convocado para una reunión, ¿qué opciones de respuesta tiene para la reunión?","o":["Rechazar la reunión","Agregar nuevos asistentes a la reunión","Aceptar la reunión","Proponer otra hora para la reunión"],"c":[0,2,3],"p":39},{"t":"mc","q":"¿Qué combinación de teclas es utilizada para seleccionar todos los elementos de la bandeja de entrada?","o":["Ctrl+A","Ctrl+T","Ctrl+E","Ninguna de las anteriores"],"c":[2],"p":39},{"t":"mc","q":"Elija las frases correctas:","o":["Windows no ofrece funcionalidades para enviar y recibir correo electrónico","Para la gestión del correo electrónico se necesita un programa como por ejemplo Microsoft Outlook","Para enviar y recibir correo electrónico hace falta estar conectado a una red local o a Internet","Windows ofrece direcciones electrónicas de correo para enviar y recibir correo electrónico"],"c":[1,2],"p":39},{"t":"mc","q":"¿Qué nombre recibe el elemento enmarcado en rojo? (captura: pestaña 'Archivo' recuadrada en rojo)","o":["Ficha Archivo","Cinta de opciones","Botón Archivo","Menú Archivo"],"c":[0],"p":40},{"t":"mc","q":"¿Es posible escoger entre diferentes tamaños de notas?","o":["No, cuando escribimos más texto del que entra en la nota, aumenta de tamaño automáticamente","No, sólo tienen un tamaño","Sí, tienen tres tamaños diferentes para elegir"],"c":[2],"p":40},{"t":"mc","q":"¿Qué indica el elemento recuadrado en rojo? (captura: icono del panel de navegación recuadrado en rojo, junto a Correo, Calendario y Contactos)","o":["Ninguna de las respuestas anteriores es correcta.","Un acceso del panel de exploración que apunta a la sección 'agenda'.","Un acceso del panel de exploración que apunta a la sección 'notas'.","Un acceso del panel de exploración que apunta a la sección 'tareas'."],"c":[2],"p":41},{"t":"mc","q":"¿A qué se denomina 'calendario de grupo'?","o":["Es una carpeta compartida que aparece en la lista de carpetas en la que se muestran los calendarios completos de las personas del grupo","Es una vista de la disponibilidad de un grupo de personas","Es una función que permite crear citas de grupo en el calendario"],"c":[1],"p":43},{"t":"mc","q":"¿Qué combinación de teclas es utilizada para acceder a la libreta de direcciones?","o":["Ctrl+Mayús+L","Ctrl+Mayús+D","Ctrl+Mayús+B"],"c":[2],"p":43},{"t":"mc","q":"Dentro de los contactos, ¿qué estilos de impresión tenemos disponibles?","o":["Lista de direcciones","Tarjeta de visita","Lista de teléfonos","Memorando"],"c":[1,2,3],"p":44},{"t":"mc","q":"¿Qué condiciones se tienen que dar para poder recuperar un mensaje de correo enviado por equivocación?","o":["Que el emisor y el destinatario del mensaje estén conectados a un servidor Exchange","Que el destinatario no haya abierto el mensaje","Que el destinatario del mensaje no haya mandado una respuesta al mensaje mandado","Que el emisor haya marcado en el mensaje mandado la opción de 'chequear al recibir'"],"c":[0,1],"p":44},{"t":"mc","q":"¿Qué datos de un documento de Office se puede ver en el diario?","o":["La persona que creó el documento de Office","El camino completo que indica dónde está el documento de Office","El tiempo que se estuvo trabajando en el documento de Office","El día que se estuvo utilizando el documento de Office"],"c":[1,2,3],"p":45},{"t":"mc","q":"¿Se puede trabajar con Outlook sin tener conexión al servidor Exchange?","o":["Sí, si se puede pero sólo desde casa","Sí, si se puede","No, no se puede"],"c":[0],"p":45},{"t":"mc","q":"¿De qué formas podemos ordenar los elementos en la bandeja de entrada?","o":["Por Importancia","Por Icono","Por estado de marca","Por Fecha de creación"],"c":[0,1,2],"p":45},{"t":"mc","q":"Dentro del calendario, ¿qué estilos de impresión tenemos disponibles?","o":["Diario","Trimestral","Semanal","Mensual"],"c":[0,2,3],"p":45},{"t":"pr","q":"¿Qué indica el elemento recuadrado en rojo? (captura: campo CC de un mensaje nuevo)","s":"QUE SE LE VA A ENVIAR A ESA PERSONA UNA COPIA DEL MENSAJE","p":46},{"t":"mc","q":"Se puede recibir más de un correo a la vez en la misma sesión.","o":["Falso.","Verdadero."],"c":[1],"p":46},{"t":"mc","q":"¿Qué se puede enviar en un mensaje de Microsoft Outlook?","o":["Sólo archivos adjuntos (todo tipo de archivos)","Texto escrito en el cuerpo del mensaje y/o archivos adjuntos","Sólo texto escrito en el cuerpo del mensaje","Sólo archivos adjuntos pertenecientes a Microsoft Office (Excel, Access, Word, Power Point)"],"c":[1],"p":46},{"t":"mc","q":"Outlook nos permite establecer una fecha de caducidad del correo electrónico que redactemos.","o":["Verdadero.","Falso."],"c":[0],"p":47},{"t":"mc","q":"¿Es posible establecer qué días pertenecen a la semana laboral en las opciones del calendario?","o":["Sí, es posible","No, no es posible"],"c":[0],"p":47},{"t":"mc","q":"¿Es posible que alguien pueda tener permisos sobre mi Calendario y pueda borrar citas creadas por mí?","o":["Sólo puede borrar las citas, la persona que las ha creado","No, no es posible","Sí, cualquier persona que acceda al calendario puede borrar citas","Sí, si es posible, dándole el permiso adecuado"],"c":[3],"p":47},{"t":"pr","q":"Establezca la hora de finalización del evento 'Acto de inauguración' a las 19:00 sin utilizar el teclado","s":"Desplegar la hora de la finalización>19:00","p":48},{"t":"pr","q":"¿Qué nombre recibe el elemento enmarcado en rojo? (captura: pestaña Archivo resaltada)","s":"FICHA ARCHIVO","p":48},{"t":"mc","q":"¿Qué nombre recibe el elemento enmarcado en rojo? (captura: pestaña Inicio resaltada)","o":["Cinta de opciones","Ficha","Ninguna de las opciones es correcta","Barra de herramientas de acceso directo"],"c":[1],"p":48},{"t":"mc","q":"Para poder recibir los recordatorios del calendario de Outlook 2010 es imprescindible que el calendario se encuentre abierto.","o":["Verdadero.","Falso."],"c":[1],"p":48},{"t":"mc","q":"El campo CC permite poner a personas en copia oculta","o":["Verdadero.","Falso."],"c":[1],"p":49},{"t":"mc","q":"¿Qué herramienta se utiliza cuando queremos que automáticamente el programa envíe un mensaje estándar como respuesta a los mensajes entrantes?","o":["Asistente para vacaciones","Respuesta automática","Asistente para Bandeja de entrada","Asistente para fuera de la oficina"],"c":[3],"p":49},{"t":"pr","q":"Aplique la vista de calendario 'semana laboral'.","s":"PESTAÑA VISTA>SEMANA LABORAL","p":49},{"t":"mc","q":"¿Qué nombre recibe el elemento enmarcado en rojo? (captura: barra inferior 'Elementos: 45')","o":["Barra de herramientas","Barra de estado","Barra de título","Cinta de opciones"],"c":[1],"p":50},{"t":"pr","q":"¿Qué indica el elemento recuadrado en rojo? (captura: icono del panel de exploración recuadrado)","s":"DIARIO","p":50},{"t":"mc","q":"¿Es posible abrir el calendario de Google en el Outlook?","o":["No, no es posible","Sí, es posible"],"c":[1],"p":51},{"t":"mc","q":"¿Qué indica el elemento recuadrado en rojo? (captura: campo Para... de un mensaje nuevo)","o":["Un campo donde introduciré la dirección de correo de aquella persona a la que deseo enviarle una copia del mensaje.","Ninguna de las opciones es correcta","Un campo donde introduciré la dirección de correo del destinatario del mensaje.","Un campo donde introduciré la dirección de correo de aquella persona a la que deseo enviarle una copia oculta del mensaje."],"c":[2],"p":52},{"t":"mc","q":"No hace falta estar conectado a Internet para crear una nueva cuenta de correo.","o":["Verdadero.","Falso."],"c":[0],"p":52},{"t":"mc","q":"Dependiendo de la configuración de su cuenta de correo puede decidir si los mensajes se envían directamente o si se almacenan en la carpeta de salida.","o":["Falso.","Verdadero."],"c":[1],"p":52},{"t":"mc","q":"¿Qué indica el elemento recuadrado en rojo? (captura: icono del panel de exploración recuadrado)","o":["Un acceso del panel de exploración que apunta a la sección 'tareas'.","Un acceso del panel de exploración que apunta a la sección 'notas'.","Ninguna de las respuestas anteriores es correcta.","Un acceso del panel de exploración que apunta a la sección 'diario'."],"c":[3],"p":52},{"t":"mc","q":"¿Qué indica el elemento recuadrado en rojo? (captura: 'Bandeja de entrada (23)' recuadrado)","o":["Ninguna de las opciones es correcta","El número de mensajes que tenemos en la bandeja de entrada.","El número de mensajes sin leer que tenemos en la bandeja de entrada.","Que estamos redactando un mensaje."],"c":[2],"p":53},{"t":"mc","q":"¿Se puede trabajar con Outlook sin tener conexión al servidor Exchange?","o":["Sí, se puede pero sólo desde casa","Ninguna de las opciones es correcta","No, no se puede","Sí, se puede"],"c":[0],"p":53},{"t":"mc","q":"¿Qué indica el elemento recuadrado en rojo? (captura: icono de flechas circulares en una cita del calendario)","o":["Que es una cita que ya no se encuentra disponible.","Que es una cita recurrente.","Que es una cita que ha sido modificada.","Ninguna de las opciones es correcta"],"c":[1],"p":53},{"t":"pr","q":"Visualice el calendario del mes de Octubre haciendo uso del panel de exploración.","s":"FLECHA DE MES SIGUIENTE DEL CALENDARIO DEL PANEL DE EXPLORACIÓN","p":55},{"t":"mc","q":"¿Es posible asignar categorías a las citas?","o":["No, no es posible","Sí, es posible"],"c":[1],"p":57},{"t":"mc","q":"Es posible incluir un enlace a una página web en el campo 'Asunto' de un mensaje de correo?","o":["Sí, si es posible","Ninguna de las opciones es correcta","Sólo es posible si el mensaje tiene adjunto un documento","No, no es posible. El campo 'Asunto' se utiliza solamente para dar título a un mensaje de correo"],"c":[0],"p":57},{"t":"mc","q":"En la ficha Inicio hay un grupo con el nombre 'Pasos rápidos' donde sus iconos permiten realizar varias acciones en un solo clic.","o":["Falso","Verdadero"],"c":[1],"p":58},{"t":"mc","q":"¿Qué indica el elemento recuadrado en rojo?","o":["El número de elementos (correos) sin leer de la carpeta seleccionada.","El número de elementos (correos) de la bandeja de entrada.","El número de elementos (correos) sin leer de la bandeja de entrada.","El número de elementos (correos) de la carpeta seleccionada."],"c":[1],"p":58},{"t":"mc","q":"Un mensaje redactado pero no enviado queda guardado en la carpeta.","o":["Ninguna de las opciones es correcta","Carpeta de entrada.","Bandeja de salida.","Carpeta borradores."],"c":[3],"p":59},{"t":"mc","q":"¿De dónde se recuperan las citas borradas del calendario?","o":["De la carpeta 'Elementos eliminados'","No es posible recuperar las citas borradas","Ninguna de las opciones es correcta","De la carpeta 'Elementos del calendario eliminados'"],"c":[0],"p":59},{"t":"mc","q":"Las direcciones de correo electrónico de las personas a las que hemos enviado un correo no se almacenan en la libreta de direcciones.","o":["Falso.","Verdadero."],"c":[1],"p":60},{"t":"mc","q":"Outlook 2010 permite hacer el seguimiento de los mensajes ya enviados.","o":["Falso.","Verdadero."],"c":[1],"p":60},{"t":"mc","q":"La opción Responder se utiliza para responder solo a la persona que nos envía el mensaje","o":["Verdadero.","Falso."],"c":[0],"p":60},{"t":"mc","q":"Es muy importante que si adjunta un documento, el destinatario posea el Software necesario para poder abrirlo, de lo contrario, no podrá acceder a él.","o":["Falso.","Verdadero."],"c":[1],"p":60},{"t":"mc","q":"¿Qué nombre recibe el elemento enmarcado en rojo?","o":["Botón de Office","Cinta de opciones","Barra de título","Barra de herramientas de acceso directo"],"c":[1],"p":60},{"t":"mc","q":"¿Qué nombre recibe el elemento enmarcado en rojo?","o":["Barra de herramientas","Barra de estado","Barra de título","Cinta de opciones"],"c":[1],"p":62},{"t":"mc","q":"¿Es posible mandar por correo electrónico un grupo de contactos?","o":["Sí, es posible","No, no es posible"],"c":[0],"p":62},{"t":"mc","q":"Cuando buscamos un mensaje en Microsoft Outlook se pueden definir parámetros como:","o":["En qué bandeja y/o subcarpeta buscarlo","Qué tipo de datos adjuntos lleva (Excel, Word, etc.)","El tipo de prioridad del mensaje","El rango de fechas dentro del cual se recibió el mensaje"],"c":[0,2,3],"p":62},{"t":"pr","q":"Acceda a la ayuda haciendo uso del teclado.","s":"F1","p":63},{"t":"mc","q":"Al crear una cuenta en Outlook 2010, el proveedor de correo electrónico es la tienda donde compras el paquete de Office.","o":["Verdadero.","Falso."],"c":[1],"p":63},{"t":"mc","q":"¿En qué unidades de tiempo se puede visualizar el diario de Microsoft Outlook?","o":["En un día","En una semana","En quince días","En un mes"],"c":[0,1,3],"p":64},{"t":"mc","q":"¿Qué indica el elemento recuadrado en rojo?","o":["Que el email ha sido reenviado","Que el email ha sido leído.","Que el email ha sido recibido por parte del destinatario y se ha confirmado la lectura.","Que el email ha sido respondido"],"c":[3],"p":66},{"t":"mc","q":"¿Qué indica el elemento recuadrado en rojo?","o":["Ninguna de las respuestas anteriores es correcta.","Un acceso del panel de exploración que apunta a la sección 'agenda'.","Un acceso del panel de exploración que apunta a la sección 'notas'.","Un acceso del panel de exploración que apunta a la sección 'tareas'."],"c":[2],"p":66},{"t":"mc","q":"En una lista de distribución podemos...","o":["Eliminar contactos y quitarlos de la lista.","Todas las opciones son correctas","Agregar integrantes a la lista.","Quitar integrantes de la lista."],"c":[1],"p":67},{"t":"mc","q":"¿Qué indica el elemento recuadrado en rojo?","o":["Ninguna de las opciones es correcta","El número de mensajes que tenemos en la bandeja de entrada.","El número de mensajes sin leer que tenemos en la bandeja de entrada.","Que estamos redactando un mensaje."],"c":[2],"p":69},{"t":"mc","q":"¿A qué pertenecen los elementos seleccionados?","o":["Al panel de lectura.","Al calendario.","Al panel de navegación.","A la barra de tareas pendientes."],"c":[1],"p":70},{"t":"mc","q":"El siguiente botón sirve para...","o":["Ninguna de las opciones es correcta","Para aplicar el formato Letra capital al texto seleccionado.","Aumentar el tamaño de la letra.","Poner en mayúsculas el texto seleccionado."],"c":[2],"p":73},{"t":"mc","q":"¿Qué indica el elemento recuadrado en rojo?","o":["Un acceso del panel de exploración que apunta a la sección 'tareas'.","Un acceso del panel de exploración que apunta a la sección 'notas'.","Ninguna de las respuestas anteriores es correcta.","Un acceso del panel de exploración que apunta a la sección 'diario'."],"c":[3],"p":74},{"t":"mc","q":"El siguiente botón sirve para...","o":["Para responder a las peticiones de confirmación de lectura.","Para filtrar la vista por mensajes leídos o por no leídos.","Para marcar un mensaje como leído o como no leído.","Ninguna de las opciones es correcta"],"c":[2],"p":76},{"t":"mc","q":"Si recibe un mensaje de correo y adjunto aparece la tarjeta de un contacto, ¿cómo la insertaría en su carpeta de contactos?","o":["Arrastrando el contacto desde el mensaje de correo hasta la carpeta de contactos","No se puede insertar","Reenviando un mensaje a la carpeta de contactos","Importándolo desde la Contactos"],"c":[0],"p":78},{"t":"mc","q":"¿Es posible configurar la revisión ortográfica para que esté siempre activada para cuando vayamos a enviar un mensaje?","o":["Outlook no tiene corrector ortográfico","Sí, pero sólo se puede activar para los mensajes con prioridad alta","Sí, es posible activar la revisión ortográfica y dejarla permanente","No, cada vez que escribamos un mensaje debemos pedir al programa que haga una revisión ortográfica"],"c":[2],"p":78},{"t":"mc","q":"Outlook permite imprimir los documentos adjuntos, pero no el contenido de los correos electrónicos.","o":["Falso.","Verdadero."],"c":[0],"p":78},{"t":"mc","q":"¿Es posible añadir un calendario de Google a los calendarios de Outlook?","o":["No, no es posible","Sí, es posible"],"c":[1],"p":80},{"t":"mc","q":"¿Qué nombre recibe el elemento enmarcado en rojo?","o":["Cinta de opciones","Ficha","Ninguna de las opciones es correcta","Barra de herramientas de acceso directo"],"c":[1],"p":80}];
+
+// ---- estado ----
+let cfg = {num:"40", tipo:"mixto", modo:"inmediata", tiempo:0};
+let examen = [];        // preguntas del examen actual
+let idx = 0;
+let respuestas = [];    // por pregunta: {sel:[...], correcto:bool|null}
+let confirmada = false;
+let tInicio = 0, tRestante = 0, timerInt = null;
+
+// ---- utilidades ----
+const $ = id => document.getElementById(id);
+function barajar(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+function fmt(s){ const m=Math.floor(s/60), r=s%60; return String(m).padStart(2,"0")+":"+String(r).padStart(2,"0"); }
+
+// ---- chips de configuración ----
+function chips(idc, campo){
+  $(idc).addEventListener("click", e=>{
+    const b = e.target.closest(".chip"); if(!b) return;
+    $(idc).querySelectorAll(".chip").forEach(c=>c.classList.remove("activo"));
+    b.classList.add("activo");
+    cfg[campo] = b.dataset.v;
+  });
+}
+chips("chips-num","num"); chips("chips-tipo","tipo"); chips("chips-modo","modo"); chips("chips-tiempo","tiempo");
+
+// ---- flujo ----
+$("btn-empezar").onclick = ()=> empezar(null);
+$("btn-repetir").onclick = ()=>{ $("resultados").style.display="none"; $("inicio").style.display="block"; };
+$("btn-repetir-fallos").onclick = ()=>{
+  const falladas = examen.filter((q,i)=> respuestas[i].correcto !== true);
+  if(falladas.length) empezar(falladas);
+};
+
+function empezar(preguntasFijas){
+  let pool;
+  if(preguntasFijas){ pool = barajar(preguntasFijas); }
+  else{
+    pool = BANCO.filter(q => cfg.tipo==="mixto" || q.t===cfg.tipo);
+    pool = barajar(pool);
+    if(cfg.num!=="all") pool = pool.slice(0, parseInt(cfg.num));
+  }
+  examen = pool;
+  idx = 0;
+  respuestas = examen.map(()=>({sel:[], correcto:null}));
+  $("inicio").style.display="none"; $("resultados").style.display="none";
+  $("examen").style.display="block";
+  tInicio = Date.now();
+  clearInterval(timerInt);
+  const porPregunta = parseInt(cfg.tiempo);
+  if(porPregunta>0 && !preguntasFijas){
+    tRestante = porPregunta * examen.length;
+    $("timer").style.display="block";
+    pintarTimer();
+    timerInt = setInterval(()=>{
+      tRestante--;
+      pintarTimer();
+      if(tRestante<=0){ clearInterval(timerInt); terminar(); }
+    }, 1000);
+  } else { $("timer").style.display="none"; }
+  pintar();
+}
+function pintarTimer(){
+  $("timer").textContent = fmt(Math.max(0,tRestante));
+  $("timer").classList.toggle("warn", tRestante<=30);
+}
+
+function pintar(){
+  const q = examen[idx];
+  confirmada = false;
+  $("progreso").style.width = (idx/examen.length*100)+"%";
+  $("contador").textContent = "Pregunta "+(idx+1)+" de "+examen.length;
+  $("enunciado").textContent = q.q;
+  $("feedback").className = "feedback";
+  $("solucion").style.display = "none";
+  $("btn-siguiente").style.display = "none";
+
+  if(q.t === "mc"){
+    const multi = q.c.length > 1;
+    $("etq").textContent = "Teórica"; $("etq").className = "etiqueta teorica";
+    $("tipo-info").textContent = multi ? "Selecciona "+q.c.length+" respuestas" : "Selecciona 1 respuesta";
+    $("opciones").innerHTML = "";
+    q.o.forEach((op,i)=>{
+      const lab = document.createElement("label");
+      lab.className = "opcion";
+      lab.innerHTML = '<input type="'+(multi?"checkbox":"radio")+'" name="op" value="'+i+'"><span>'+op.replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</span>";
+      lab.querySelector("input").addEventListener("change", ()=>{
+        document.querySelectorAll(".opcion").forEach(o=>o.classList.toggle("sel", o.querySelector("input").checked));
+        const n = document.querySelectorAll("#opciones input:checked").length;
+        $("btn-confirmar").disabled = multi ? n !== q.c.length : n === 0;
+      });
+      $("opciones").appendChild(lab);
+    });
+    $("btn-confirmar").style.display="inline-block"; $("btn-confirmar").disabled = true;
+    $("btn-ver-sol").style.display="none"; $("btn-acierto").style.display="none"; $("btn-fallo").style.display="none";
+  } else {
+    $("etq").textContent = "Práctica"; $("etq").className = "etiqueta practica";
+    $("tipo-info").textContent = "Piensa cómo lo harías y comprueba la solución";
+    $("opciones").innerHTML = "";
+    $("solucion").textContent = "✔ Solución: " + q.s;
+    $("btn-confirmar").style.display="none";
+    $("btn-ver-sol").style.display="inline-block";
+    $("btn-acierto").style.display="none"; $("btn-fallo").style.display="none";
+  }
+}
+
+$("btn-confirmar").onclick = ()=>{
+  if(confirmada) return;
+  confirmada = true;
+  const q = examen[idx];
+  const sel = [...document.querySelectorAll("#opciones input:checked")].map(i=>parseInt(i.value)).sort((a,b)=>a-b);
+  const ok = JSON.stringify(sel) === JSON.stringify(q.c);
+  respuestas[idx] = {sel, correcto: ok};
+  if(cfg.modo === "inmediata"){
+    document.querySelectorAll(".opcion").forEach((o,i)=>{
+      o.classList.add("deshab");
+      const marcada = sel.includes(i);
+      if(q.c.includes(i)) o.classList.add("ok");
+      else if(marcada) o.classList.add("mal");
+    });
+    const fb = $("feedback");
+    fb.className = "feedback " + (ok ? "ok" : "mal");
+    fb.innerHTML = ok ? "✔ ¡Correcto!" : '✘ Incorrecto.<div class="detalle">Respuesta correcta: '+ q.c.map(i=>q.o[i]).join(" · ") +"</div>";
+  }
+  $("btn-confirmar").style.display="none";
+  $("btn-siguiente").style.display="inline-block";
+  $("btn-siguiente").focus();
+};
+
+$("btn-ver-sol").onclick = ()=>{
+  $("solucion").style.display="block";
+  $("btn-ver-sol").style.display="none";
+  $("btn-acierto").style.display="inline-block";
+  $("btn-fallo").style.display="inline-block";
+};
+$("btn-acierto").onclick = ()=>{ respuestas[idx] = {sel:[], correcto:true}; avanzar(); };
+$("btn-fallo").onclick   = ()=>{ respuestas[idx] = {sel:[], correcto:false}; avanzar(); };
+$("btn-siguiente").onclick = avanzar;
+$("btn-abandonar").onclick = ()=>{ if(confirm("¿Terminar el examen y ver resultados?")) terminar(); };
+
+function avanzar(){
+  idx++;
+  if(idx >= examen.length) terminar();
+  else pintar();
+}
+
+function terminar(){
+  clearInterval(timerInt);
+  $("timer").style.display="none";
+  $("examen").style.display="none";
+  $("resultados").style.display="block";
+  const total = examen.length;
+  const aciertos = respuestas.filter(r=>r.correcto===true).length;
+  const fallos = respuestas.filter(r=>r.correcto===false).length;
+  const blanco = total - aciertos - fallos;
+  const pct = total ? Math.round(aciertos/total*100) : 0;
+  const aprobado = pct >= 50;
+  $("pct").textContent = pct+"%";
+  $("pct").className = "pct " + (aprobado?"aprobado":"suspenso");
+  $("veredicto").textContent = aprobado ? "APTO 🎉" : "NO APTO — sigue practicando";
+  $("veredicto").style.color = aprobado ? "var(--verde)" : "var(--rojo)";
+  $("st-aciertos").textContent = aciertos;
+  $("st-fallos").textContent = fallos;
+  $("st-blanco").textContent = blanco;
+  $("st-tiempo").textContent = fmt(Math.round((Date.now()-tInicio)/1000));
+  pintarRevision("fallos");
+}
+
+document.querySelector(".filtros-rev").addEventListener("click", e=>{
+  const b = e.target.closest(".chip"); if(!b) return;
+  document.querySelectorAll(".filtros-rev .chip").forEach(c=>c.classList.remove("activo"));
+  b.classList.add("activo");
+  pintarRevision(b.dataset.v);
+});
+
+function pintarRevision(filtro){
+  const cont = $("lista-revision");
+  cont.innerHTML = "";
+  examen.forEach((q,i)=>{
+    const r = respuestas[i];
+    if(filtro==="fallos" && r.correcto===true) return;
+    const div = document.createElement("div");
+    div.className = "rev-item" + (r.correcto===true ? " acierto":"");
+    let html = '<div class="rq">'+(i+1)+". "+q.q.replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</div>";
+    if(q.t==="mc"){
+      html += '<div class="rr correcta">✔ Correcta: '+q.c.map(j=>q.o[j]).join(" · ")+"</div>";
+      if(r.correcto===false && r.sel.length) html += '<div class="rr tuya">✘ Tu respuesta: '+r.sel.map(j=>q.o[j]).join(" · ")+"</div>";
+      if(r.correcto===null) html += '<div class="rr">— Sin responder</div>';
+    } else {
+      html += '<div class="rr correcta">✔ Solución: '+q.s+"</div>";
+      if(r.correcto===false) html += '<div class="rr tuya">✘ Marcada como fallada</div>';
+      if(r.correcto===null) html += '<div class="rr">— Sin responder</div>';
+    }
+    div.innerHTML = html;
+    cont.appendChild(div);
+  });
+  if(!cont.children.length) cont.innerHTML = '<p style="color:var(--gris)">🎉 ¡Ningún fallo!</p>';
+}
+</script>
+</body>
+</html>
